@@ -717,7 +717,8 @@ if(STILL)addEventListener('load',()=>layers.forEach(l=>l.on&&paint(l,0)));else r
   }
   function draw(){
     const a=clamp(cam/45,0,SKY.length-1.001),i=Math.floor(a),c=SKY[i].map((v,n)=>Math.round(v+(SKY[i+1][n]-v)*(a-i)));
-    g.save();g.fillStyle=`rgb(${c})`;g.fillRect(-9,-9,W+18,H+18);
+    g.setTransform(1,0,0,1,0,0);g.globalCompositeOperation='source-over';g.globalAlpha=1;g.fillStyle=`rgb(${c})`;g.fillRect(0,0,cv.width,cv.height);
+    g.setTransform(cv.width/W,0,0,cv.height/H,0,0);g.save();
     if(shake>0)g.translate((Math.random()-.5)*shake*8,(Math.random()-.5)*shake*8);
     g.fillStyle='rgba(220,236,255,.75)';
     for(const [bx,by,s,r] of bits){const yy=(by+cam*ppm*.3*(s/5))%(H+20)-10;g.globalAlpha=.4+.4*Math.sin(t*1.5+r);g.beginPath();g.arc(bx,yy,s*.2,0,TAU);g.fill()}
@@ -788,7 +789,7 @@ if(STILL)addEventListener('load',()=>layers.forEach(l=>l.on&&paint(l,0)));else r
     nowEl.textContent=bestEl.textContent='0 m';ensureBars();draw();
   }));
   new IntersectionObserver(es=>{inView=es[es.length-1].isIntersecting;sync()},{threshold:.05}).observe(cv);
-  addEventListener('resize',()=>{if(cv.clientWidth!==Math.round(W)||cv.clientHeight!==Math.round(H))size()});
+  const room=new ResizeObserver(()=>{if(cv.clientWidth!==W||cv.clientHeight!==H)size()});room.observe(cv);
   x=0;size();x=Wm/2;draw();
 }
 }
