@@ -110,16 +110,26 @@ pre{margin:1rem 0;overflow-x:auto;font:.875rem/1.65 ui-monospace,'Cascadia Mono'
 .about footer{margin-top:clamp(3rem,7vw,6rem);font-size:1rem}
 
 /* a render, fullscreen */
-#view{position:fixed;inset:0;width:100vw;height:100dvh;max-width:none;max-height:none;margin:0;padding:0;border:0;overflow:hidden;background:var(--night) var(--space) center/cover;color:#fff;touch-action:pinch-zoom}
-#view canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
-#view img{position:absolute;z-index:1;-webkit-user-drag:none;user-select:none;border-radius:14px;opacity:0;clip-path:inset(0 12% round 40% / 50%);box-shadow:0 0 50px rgba(110,180,255,.35);transition:opacity .25s,clip-path .5s cubic-bezier(.2,.9,.2,1)}
-#view img.in{opacity:1;clip-path:inset(-60px round 14px)}
-#view .bar{position:absolute;z-index:2;left:0;right:0;bottom:0;display:flex;align-items:end;gap:.5rem;padding:4rem max(1rem,env(safe-area-inset-right)) max(1rem,env(safe-area-inset-bottom)) max(1.2rem,env(safe-area-inset-left));background:linear-gradient(transparent,rgba(6,4,25,.88) 60%)}
-#view .bar p{flex:1;max-width:none;line-height:1.3}
-#view .bar b{display:block;font:400 clamp(1.25rem,2.6vw,2rem)/1.15 var(--big)}
-#view button{z-index:2;min-width:52px;min-height:52px;padding:.3rem 1.1rem;border-radius:99px;border:1px solid var(--line);background:var(--glass);font-weight:600}
-#view button:hover{background:var(--ice);color:var(--night)}
-#view .shutit{position:absolute;top:max(.8rem,env(safe-area-inset-top));right:max(.8rem,env(safe-area-inset-right))}
+#view{position:fixed;inset:0;width:100vw;height:100dvh;max-width:none;max-height:none;margin:0;padding:0;border:0;overflow:hidden;background:var(--night) var(--space) center/cover;color:#fff;touch-action:pinch-zoom;user-select:none;-webkit-user-select:none;
+  --l:env(safe-area-inset-left,0px);--r:env(safe-area-inset-right,0px);--t:env(safe-area-inset-top,0px);--b:env(safe-area-inset-bottom,0px)}
+#view::backdrop{background:var(--night)}
+#stage{position:absolute;left:0;top:0;overflow:hidden;transform-origin:0 0}
+/* a quarter turn clockwise: the phone's top edge becomes the left side */
+.turned #stage{transform:translateX(100vw) rotate(90deg)}
+#view.turned{--l:env(safe-area-inset-top,0px);--r:env(safe-area-inset-bottom,0px);--t:env(safe-area-inset-right,0px);--b:env(safe-area-inset-left,0px)}
+#stream{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+#stage img{position:absolute;z-index:1;max-width:none;-webkit-user-drag:none}
+#stage .bar{position:absolute;z-index:2;left:0;right:0;bottom:0;display:flex;align-items:end;gap:.5rem;padding:0 max(1.6rem,var(--r)) max(1.4rem,var(--b)) max(1.6rem,var(--l));transition:opacity .35s}
+.bar p{flex:1;max-width:none;line-height:1.3}
+.bar b{display:block;font:400 clamp(1.25rem,2.6vw,2rem)/1.15 var(--big)}
+#stage button{min-width:52px;min-height:52px;padding:.3rem 1.1rem;border-radius:99px;border:1px solid var(--line);background:var(--glass);font-weight:600}
+#stage button:hover{background:var(--ice);color:var(--night)}
+#stage .shutit{position:absolute;z-index:3;top:max(1rem,var(--t));right:max(1rem,var(--r));transition:opacity .35s}
+.small #stage .bar{padding:3rem max(1.8rem,var(--r)) max(1.7rem,var(--b)) max(1.8rem,var(--l));text-shadow:0 0 10px #000,0 0 3px #000}
+.small #stage .shutit{top:max(1.6rem,var(--t));right:max(1.8rem,var(--r))}
+.small .bar b{font-size:1.2rem}
+.quiet #stage .bar:not(:focus-within){opacity:0;pointer-events:none}
+.quiet #stage .shutit:not(:focus-visible){opacity:.55}
 
 @media(max-width:760px){
   .game .in{grid-template-columns:minmax(0,1fr)}
@@ -378,13 +388,14 @@ cinematic_event_array_device := class(creative_device):
 </main>
 
 <dialog id="view" aria-labelledby="view-name">
-  <img id="view-img" alt="" draggable="false">
-  <canvas id="stream" aria-hidden="true"></canvas>
-  <button class="shutit" type="button">Close</button>
-  <div class="bar">
-    <p><b id="view-name"></b><span id="view-note"></span></p>
-    <button class="prev" type="button" aria-label="Previous render">←</button>
-    <button class="next" type="button" aria-label="Next render">→</button>
+  <div id="stage">
+    <canvas id="stream" aria-hidden="true"></canvas>
+    <button class="shutit" type="button">Close</button>
+    <div class="bar">
+      <p><b id="view-name"></b><span id="view-note"></span></p>
+      <button class="prev" type="button" aria-label="Previous render">←</button>
+      <button class="next" type="button" aria-label="Next render">→</button>
+    </div>
   </div>
 </dialog>
 
@@ -496,31 +507,25 @@ const wavePath=(W,H,amp,t,n)=>{const at=n%2?.27:.71;return(r,q)=>{
   const x=mix(-.06,1.06,q),u=(x-at)*1.15;
   return[x*W,H/2+Math.sin(u*Math.PI)*amp*(r.f<Math.PI?1:-1)*(1+r.h*.35+.16*Math.sin(u*2+r.g+t*r.v))];
 }};
-/* ---------- fullscreen: worlds on one long chain, meeting at stars ---------- */
-const CHAIN=bundle(30,6,777);
-/* m = {len,wide,gap}: size of the picture along and across the chain, and room before each star */
-function chain(g,W,H,box,tall,at,t,pics,{grow=1,finger,surge=0,mid:middle=0}){
-  const along=tall?box.h:box.w,across=tall?box.w:box.h,gap=Math.min(((tall?H:W)-along)*(tall?.2:.21),190),pitch=along+gap*2;
-  const cx=box.x+box.w/2,cy=box.y+box.h/2,mid=tall?cy:cx,side=tall?cx:cy,xy=(s,v)=>tall?[side+v,s]:[s,side+v];
-  const edge=tall?H:W,R=across*.62;
-  const h=u=>Math.cos(u*Math.PI);
-  /* the worlds either side (and the middle one while it slides) */
-  for(let n=-1;n<=1;n++){
-    const world=Math.round(at)+n,off=(world-at)*pitch;seen=n?1:middle;if(seen<.02)continue;
-    const lo=mid+off-pitch/2,hi=mid+off+pitch/2;if(hi<0||lo>edge)continue;
-    for(const [k,a] of [[.98,.35],[.9,1]]){
-      g.beginPath();for(let i=0;i<=60;i++){const v=i<=30?i/30:(60-i)/30,p=xy(mix(lo,hi,v),h(v-.5)*R*k*(i<=30?-1:1));g.lineTo(p[0],p[1])}
-      g.save();g.clip();g.globalAlpha=a*grow*seen;const p=pics(world),b=tall?[side-R,lo,R*2,pitch]:[lo,side-R,pitch,R*2];cover(g,p.im,p.focus,...b);g.restore();
+/* ---------- fullscreen: a straight-edged frame of light ---------- */
+const FRAME=bundle(9,3,777);
+function lightFrame(g,x,y,w,h,t,size,k=1){
+  if(w<2)return;
+  g.save();g.globalCompositeOperation='lighter';g.lineJoin='miter';
+  for(const r of FRAME){
+    const o=size*(r.band?.55+r.e*.25:.5+r.e*.5),X=x-o,Y=y-o,A=w+o*2,B=h+o*2,all=(A+B)*2;
+    const pen=(width,a)=>{g.lineWidth=width;g.strokeStyle=`rgba(${r.rgb},${a})`;g.strokeRect(X,Y,A,B)};
+    if(r.band){pen(size*.55*r.w,r.a*.6);continue}
+    pen(5*k,.05);pen(r.w*k,r.a*.7);
+    const run=((r.run+t*r.speed*Math.sign(r.v)*1.4)%1+1)%1;
+    g.setLineDash([all*.16,all*.84]);g.lineDashOffset=-run*all;pen(r.w*1.7*k,r.a);g.setLineDash([]);
+    if(r.bead){
+      let d=((run+.16)%1)*all;
+      const p=d<A?[X+d,Y]:(d-=A)<B?[X+A,Y+d]:(d-=B)<A?[X+A-d,Y+B]:[X,Y+B-(d-A)];
+      dot(g,r.bead,p[0],p[1],(7+r.w*4)*k,.95);
     }
   }
-  const from=-.08*edge,to=1.08*edge;
-  ribbons(g,CHAIN,(r,q)=>{
-    const s=mix(from,to,q),u=(s-mid)/pitch+at-Math.round(at),far=Math.abs(s-mid)/edge*2;
-    const flip=r.f<Math.PI?1:-1,open=Math.min(1,grow*1.6-far*.6);
-    const v=h(u)*R*flip*Math.max(.02,open)*(1+r.h*.24+surge*.25+.13*Math.sin(u*5+r.g+t*r.v*1.6)+.05*Math.sin(u*11+r.f-t*r.v*2));
-    return push(xy(s,v),finger,across*.3,across*.16);
-  },{t:t*1.5,k:1+surge*.6,band:across*.05,steps:96,alpha:Math.min(1,grow*1.4)});
-  for(let n=-2;n<=1;n++){const s=mid+(Math.round(at)-at+n+.5)*pitch;if(s>-80&&s<edge+80){const p=xy(s,0);star(g,p[0],p[1],(tall?W*.085:across*.075)*(1+surge*.9)*Math.max(.2,grow),t)}}
+  g.restore();
 }
 
 const worlds=$$('.world').map(el=>({im:el.querySelector('img'),btn:el.querySelector('.portal'),focus:el.dataset.focus.split(' ').map(Number),name:el.querySelector('h2').textContent,note:el.querySelector('small').textContent}));
@@ -612,51 +617,64 @@ $$('.place').forEach((el,n)=>{
   });
 });
 
-/* ---------- fullscreen: the renders sit on one long chain of light ---------- */
-const view=$('#view'),pic=$('#view-img');
-let at=0,to=0,grow=0,surge=0,middle=0,box={x:0,y:0,w:1,h:1},tall=false,aim=null;
-const stream=layer($('#stream'),(g,W,H,t,dt)=>{
-  grow=STILL?1:Math.min(1,grow+dt*1.3);surge*=Math.exp(-dt*2.4);
-  at=STILL?to:at+(to-at)*Math.min(1,dt*6);
-  const settled=Math.abs(to-at)<.02;if(settled)at=to;
-  if(settled&&!pic.classList.contains('in')&&grow>.25)pic.classList.add('in');
-  middle+=((settled?0:1)-middle)*Math.min(1,dt*(settled?5:14));
-  stream.rush=surge*3;
-  chain(g,W,H,box,tall,at,t,world,{grow,finger:aim,surge,mid:middle});
+/* ---------- fullscreen: one straight-framed picture at a time ---------- */
+const view=$('#view'),stage=$('#stage');
+const pics=worlds.map(w=>{const p=new Image();p.alt=w.im.alt;p.draggable=false;stage.prepend(p);return p});
+let at=0,to=0,grow=0,turned=false,small=false,W=0,H=0,boxes=[],quiet=0;
+const stream=layer($('#stream'),(g,w,h,t,dt)=>{
+  grow=STILL?1:grow+(1-grow)*Math.min(1,dt*7);
+  at=STILL?to:at+(to-at)*Math.min(1,dt*9);if(Math.abs(to-at)<.001)at=to;
+  const n=worlds.length,size=small?7:12;
+  pics.forEach((p,i)=>{
+    const off=((i-at+n/2)%n+n)%n-n/2,b=boxes[i],x=b.x+off*W;
+    p.style.visibility=Math.abs(off)<1?'visible':'hidden';
+    if(Math.abs(off)>=1)return;
+    p.style.transform=`translateX(${(off*W).toFixed(1)}px)`;
+    p.style.clipPath=grow>.999?'':`inset(0 ${(50-grow*50).toFixed(2)}%)`;
+    lightFrame(g,x+b.w*(1-grow)/2,b.y,b.w*grow,b.h,t,size,small?.8:1.1);
+  });
 });
+/* Phones can't be made to rotate from a web page, so an upright phone gets the
+   whole viewer turned a quarter instead: turn the phone and it fills the screen. */
 function layout(){
-  const w=view.clientWidth,h=view.clientHeight;if(!w)return;tall=h>w;
-  const side=tall?0:clamp(w*.16,72,320),iw=Math.min(w-side*2,(h-(tall?0:Math.min(h*.2,150)))*16/9),ih=iw*9/16;
-  box={x:(w-iw)/2,y:tall?h*.47-ih/2:Math.max(h<500?0:20,h*.47-ih/2),w:iw,h:ih};
-  Object.assign(pic.style,{left:box.x+'px',top:box.y+'px',width:iw+'px',height:ih+'px'});
+  const w=view.clientWidth,h=view.clientHeight,im=world(to).im;if(!w)return;
+  turned=h>w&&w<=540&&im.naturalWidth>im.naturalHeight;
+  W=turned?h:w;H=turned?w:h;small=Math.min(W,H)<=540;
+  view.classList.toggle('turned',turned);view.classList.toggle('small',small);
+  stage.style.width=W+'px';stage.style.height=H+'px';
+  const m=small?14:clamp(W*.05,28,90),foot=small?14:104;
+  boxes=worlds.map(({im},i)=>{
+    const r=im.naturalWidth/im.naturalHeight,iw=Math.min(W-m*2,(H-(small?14:36)-foot)*r),ih=iw/r,b={w:iw,h:ih,x:(W-iw)/2,y:(small?14:36)+(H-(small?14:36)-foot-ih)/2};
+    Object.assign(pics[i].style,{left:b.x+'px',top:b.y+'px',width:b.w+'px',height:b.h+'px'});return b;
+  });
 }
+/* on small screens the words and arrows sit on the picture, so they fade; a tap brings them back */
+function wake(){view.classList.remove('quiet');clearTimeout(quiet);quiet=setTimeout(()=>{if(small)view.classList.add('quiet')},2600)}
 function show(n){
-  const fresh=!view.open;to=n;surge=1;pic.classList.remove('in');
-  if(fresh){at=n;grow=middle=0;aim=null;view.showModal();document.documentElement.classList.add('locked');layout();fit(stream)}
-  const w=world(n);setTimeout(()=>{pic.src=w.im.src;pic.alt=w.im.alt},fresh||STILL?0:200);
+  const w=world(n);to=n;
+  pics.forEach((p,i)=>{p.src=worlds[i].im.src;p.setAttribute('aria-hidden',worlds[i]!==w)});
   $('#view-name').textContent=w.name;$('#view-note').textContent=w.note;
-  if(STILL){paint(stream,0);pic.classList.add('in')}
+  if(!view.open){at=n;grow=0;view.showModal();document.documentElement.classList.add('locked')}
+  layout();fit(stream);wake();if(STILL)paint(stream,0);
 }
 $('.prev').addEventListener('click',()=>show(to-1));
 $('.next').addEventListener('click',()=>show(to+1));
 $('.shutit').addEventListener('click',()=>view.close());
-addEventListener('resize',()=>{if(view.open)layout()});
-view.addEventListener('close',()=>{document.documentElement.classList.remove('locked');pic.classList.remove('in')});
-view.addEventListener('keydown',e=>{if(['ArrowLeft','ArrowUp'].includes(e.key))show(to-1);if(['ArrowRight','ArrowDown'].includes(e.key))show(to+1)});
-/* swipe along the chain, or tap the world you want; tap empty space to leave */
+addEventListener('resize',()=>{if(view.open){layout();fit(stream);if(STILL)paint(stream,0)}});
+view.addEventListener('close',()=>document.documentElement.classList.remove('locked'));
+view.addEventListener('keydown',e=>{wake();if(e.key==='ArrowLeft')show(to-1);if(e.key==='ArrowRight')show(to+1)});
+/* swipe for the next one, whichever way up the phone is held; tap outside the picture to leave */
 let press=null;
-view.addEventListener('pointerdown',e=>{aim={x:e.clientX,y:e.clientY};press=e.isPrimary&&!e.target.closest('button')?aim:null});
-view.addEventListener('pointermove',e=>{aim={x:e.clientX,y:e.clientY};if(!e.isPrimary)press=null});
-view.addEventListener('pointercancel',()=>{press=aim=null});
+view.addEventListener('pointerdown',e=>{press=e.isPrimary&&!e.target.closest('button')?{x:e.clientX,y:e.clientY}:null});
+view.addEventListener('pointermove',e=>{if(!e.isPrimary)press=null;if(e.pointerType==='mouse')wake()});
+view.addEventListener('pointercancel',()=>{press=null});
 view.addEventListener('pointerup',e=>{
-  if(e.pointerType!=='mouse')aim=null;
-  if(!press)return;const dx=e.clientX-press.x,dy=e.clientY-press.y,far=Math.abs(dx)>Math.abs(dy)?dx:dy;press=null;
+  if(!press)return;const dx=e.clientX-press.x,dy=e.clientY-press.y;press=null;
   if((window.visualViewport?.scale||1)>1.05)return;
-  if(Math.abs(far)>50)return show(to+(far<0?1:-1));
-  if(Math.hypot(dx,dy)>10||e.target===pic||e.target.closest('.bar'))return;
-  const p=tall?e.clientY:e.clientX,a=tall?box.y:box.x,len=tall?box.h:box.w,end=tall?view.clientHeight:view.clientWidth,off=Math.abs(tall?e.clientX-view.clientWidth/2:e.clientY-box.y-box.h/2);
-  if(off<(tall?box.w:box.h)*.45&&p<a*.6)show(to-1);
-  else if(off<(tall?box.w:box.h)*.45&&p>a+len+(end-a-len)*.4)show(to+1);
+  const far=turned&&Math.abs(dy)>Math.abs(dx)?dy:Math.abs(dx)>Math.abs(dy)?dx:0;
+  if(Math.abs(far)>45)return show(to+(far<0?1:-1));
+  if(Math.hypot(dx,dy)>10)return;
+  if(pics.includes(e.target)||e.target.closest('.bar'))view.classList.contains('quiet')?wake():small&&view.classList.add('quiet');
   else view.close();
 });
 
