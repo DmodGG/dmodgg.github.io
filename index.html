@@ -47,9 +47,9 @@ h2{font-size:clamp(2.6rem,8.4vw,7rem);padding-bottom:.12em;width:fit-content}
 /* top of the page */
 .top{position:relative;height:100svh;min-height:560px;overflow:hidden;touch-action:pan-y;cursor:crosshair;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent}
 .top canvas{position:absolute;inset:0;width:100%;height:100%}
-.top .words{position:absolute;left:clamp(1rem,4vw,4rem);right:clamp(1rem,4vw,4rem);bottom:clamp(3.5rem,8vh,6rem);pointer-events:none}
-.top h1{font-size:min(20.8vw,38svh);line-height:1.05;margin-left:-.04em;white-space:nowrap}
-.top h1 span{display:inline-block;will-change:transform}
+.top .words{position:absolute;left:clamp(1rem,4vw,4rem);right:clamp(1rem,4vw,4rem);bottom:clamp(5rem,12vh,8rem);pointer-events:none}
+.top h1{font-size:min(20.8vw,31svh);line-height:1.05;margin-left:-.04em;white-space:nowrap}
+.top h1 span{display:inline-block;will-change:transform;background-image:linear-gradient(#fff 22%,#b9e0ff 52%,#6f9dff 74%,#ff5c8e 92%)}
 .top p{font-size:clamp(1.15rem,2vw,1.6rem);line-height:1.35;font-weight:500;max-width:25em;text-shadow:0 0 12px var(--night),0 0 4px var(--night)}
 .top .hint{margin-top:.5rem;color:var(--ice)}
 
@@ -112,7 +112,7 @@ pre{margin:1rem 0;overflow-x:auto;font:.875rem/1.65 ui-monospace,'Cascadia Mono'
 /* a render, fullscreen */
 #view{position:fixed;inset:0;width:100vw;height:100dvh;max-width:none;max-height:none;margin:0;padding:0;border:0;overflow:hidden;background:var(--night) var(--space) center/cover;color:#fff;touch-action:pinch-zoom}
 #view canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
-#view img{position:absolute;-webkit-user-drag:none;user-select:none;border-radius:14px;opacity:0;clip-path:inset(0 12% round 40% / 50%);box-shadow:0 0 50px rgba(110,180,255,.35);transition:opacity .25s,clip-path .5s cubic-bezier(.2,.9,.2,1)}
+#view img{position:absolute;z-index:1;-webkit-user-drag:none;user-select:none;border-radius:14px;opacity:0;clip-path:inset(0 12% round 40% / 50%);box-shadow:0 0 50px rgba(110,180,255,.35);transition:opacity .25s,clip-path .5s cubic-bezier(.2,.9,.2,1)}
 #view img.in{opacity:1;clip-path:inset(-60px round 14px)}
 #view .bar{position:absolute;z-index:2;left:0;right:0;bottom:0;display:flex;align-items:end;gap:.5rem;padding:4rem max(1rem,env(safe-area-inset-right)) max(1rem,env(safe-area-inset-bottom)) max(1.2rem,env(safe-area-inset-left));background:linear-gradient(transparent,rgba(6,4,25,.88) 60%)}
 #view .bar p{flex:1;max-width:none;line-height:1.3}
@@ -528,13 +528,13 @@ const world=n=>worlds[((n%worlds.length)+worlds.length)%worlds.length];
 const ready=()=>worlds.every(w=>w.im.complete&&w.im.naturalWidth);
 
 /* ---------- layers: canvases that only draw while they're on screen ---------- */
-const layers=[];
+const layers=[];let sharp=2,slow=0;
 const near=new IntersectionObserver(es=>es.forEach(e=>{const l=layers.find(l=>l.canvas===e.target);l.on=e.isIntersecting;if(STILL&&l.on)paint(l,0)}),{rootMargin:'60px'});
 const sizes=new ResizeObserver(es=>es.forEach(e=>fit(layers.find(l=>l.canvas===e.target))));
 function layer(canvas,draw){const l={canvas,g:canvas.getContext('2d'),draw,on:false,t:2};layers.push(l);fit(l);near.observe(canvas);sizes.observe(canvas);return l}
 function fit(l){
   const w=l.canvas.clientWidth,h=l.canvas.clientHeight;if(!w||!h)return;
-  const s=Math.min(devicePixelRatio||1,2,Math.sqrt(2.6e6/(w*h)));
+  const s=Math.min(devicePixelRatio||1,sharp,Math.sqrt(2.6e6/(w*h)));
   l.W=w;l.H=h;l.s=s;l.canvas.width=Math.round(w*s);l.canvas.height=Math.round(h*s);if(STILL&&l.on)paint(l,0);
 }
 function paint(l,dt){if(!l.W||!ready())return;l.t+=dt*(1+(l.rush||0));l.g.setTransform(l.s,0,0,l.s,0,0);l.g.clearRect(0,0,l.W,l.H);l.draw(l.g,l.W,l.H,l.t,dt)}
@@ -665,6 +665,8 @@ let last=0;
 function frame(ms){
   requestAnimationFrame(frame);
   const t=ms/1000,dt=Math.min(.05,t-last||.016);last=t;
+  /* a phone that can't keep up gets softer canvases instead of a stutter */
+  slow=dt>.026?slow+1:Math.max(0,slow-1);if(slow>45&&sharp>1){sharp-=.5;slow=0;layers.forEach(fit)}
   if(view.open)return paint(stream,dt);
   pull+=(clamp(Math.abs(scrollY-lastY)/dt/2600,0,1)-pull)*Math.min(1,dt*6);lastY=scrollY;
   for(const l of layers)if(l.on&&l!==stream)paint(l,dt);
