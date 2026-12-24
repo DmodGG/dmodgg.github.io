@@ -717,17 +717,19 @@ if(STILL)addEventListener('load',()=>layers.forEach(l=>l.on&&paint(l,0)));else r
   }
   function draw(){
     const a=clamp(cam/45,0,SKY.length-1.001),i=Math.floor(a),c=SKY[i].map((v,n)=>Math.round(v+(SKY[i+1][n]-v)*(a-i)));
-    g.fillStyle=`rgb(${c})`;g.fillRect(0,0,W,H);
-    g.save();if(shake>0)g.translate((Math.random()-.5)*shake*8,(Math.random()-.5)*shake*8);
+    g.save();g.fillStyle=`rgb(${c})`;g.fillRect(-9,-9,W+18,H+18);
+    if(shake>0)g.translate((Math.random()-.5)*shake*8,(Math.random()-.5)*shake*8);
     g.fillStyle='rgba(220,236,255,.75)';
     for(const [bx,by,s,r] of bits){const yy=(by+cam*ppm*.3*(s/5))%(H+20)-10;g.globalAlpha=.4+.4*Math.sin(t*1.5+r);g.beginPath();g.arc(bx,yy,s*.2,0,TAU);g.fill()}
     g.globalAlpha=1;g.globalCompositeOperation='lighter';g.lineCap='round';
-    const beam=(rgb,w,x0,y0,x1,y1,cy=y0)=>{for(const [k,a] of [[3.4,.12],[1.9,.22],[1,.75],[.35,1]]){g.lineWidth=w*k;g.strokeStyle=`rgba(${k<.5?WHITE:rgb},${a})`;g.beginPath();g.moveTo(x0,y0);g.quadraticCurveTo((x0+x1)/2,cy,x1,y1);g.stroke()}};
+    const beam=(rgb,w,x0,y0,x1,y1,cy=y0)=>{for(const [k,a] of [[3,.08],[2,.14],[1,.6],[.35,1]]){g.lineWidth=w*k;g.strokeStyle=`rgba(${k<.5?WHITE:rgb},${a})`;g.beginPath();g.moveTo(x0,y0);g.quadraticCurveTo((x0+x1)/2,cy,x1,y1);g.stroke()}};
     const fy=py(0);
     if(fy<H+30){beam(RED,7,-10,fy+20,W+10,fy+20,fy-7);beam(DEEP,5,-10,fy+34,W+10,fy+26,fy+4)}
     for(const b of bars){
       const by=py(b.y+b.th/2),h=b.th*ppm*.55;if(by>H+20||by<-20)continue;
-      beam(b.hot?RED:ICE,h*(b.hot?1+.15*Math.sin(t*9):1),px(barX(b)-b.w/2)+h/2,by,px(barX(b)+b.w/2)-h/2,by);
+      const x0=px(barX(b)-b.w/2),bw=b.w*ppm,rgb=b.hot?RED:ICE,k=b.hot?.8+.2*Math.sin(t*9):.8;
+      g.globalAlpha=k;g.drawImage(DOT[rgb],x0-h*2,by-h*5,bw+h*4,h*10);g.globalAlpha=1;
+      for(const [w,s] of [[h,`rgba(${rgb},.85)`],[h*.4,'#fff']]){g.lineWidth=w;g.strokeStyle=s;g.beginPath();g.moveTo(x0+h/2,by);g.lineTo(x0+bw-h/2,by);g.stroke()}
     }
     g.globalCompositeOperation='source-over';
     const r=RB*ppm,ox=px(x),oy=py(y);
