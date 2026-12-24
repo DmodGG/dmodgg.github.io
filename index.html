@@ -125,6 +125,8 @@ pre{margin:1rem 0;overflow-x:auto;font:.875rem/1.65 ui-monospace,'Cascadia Mono'
 #stage button{min-width:52px;min-height:52px;padding:.3rem 1.1rem;border-radius:99px;border:1px solid var(--line);background:var(--glass);font-weight:600}
 #stage button:hover{background:var(--ice);color:var(--night)}
 #stage .shutit{position:absolute;z-index:3;top:max(1rem,var(--t));right:max(1rem,var(--r));transition:opacity .35s}
+#view:not(.small) #stage .shutit{top:auto;bottom:max(1.4rem,var(--b));right:max(1.6rem,var(--r))}
+#view:not(.small) #stage .bar{padding-right:calc(max(1.6rem,var(--r)) + 6.6rem)}
 .small #stage .bar{padding:3rem max(1.8rem,var(--r)) max(1.7rem,var(--b)) max(1.8rem,var(--l));text-shadow:0 0 10px #000,0 0 3px #000}
 .small #stage .shutit{top:max(1.6rem,var(--t));right:max(1.8rem,var(--r))}
 .small .bar b{font-size:1.2rem}
@@ -508,12 +510,12 @@ const wavePath=(W,H,amp,t,n)=>{const at=n%2?.27:.71;return(r,q)=>{
   return[x*W,H/2+Math.sin(u*Math.PI)*amp*(r.f<Math.PI?1:-1)*(1+r.h*.35+.16*Math.sin(u*2+r.g+t*r.v))];
 }};
 /* ---------- fullscreen: a straight-edged frame of light ---------- */
-const FRAME=bundle(9,3,777);
+const FRAME=bundle(10,2,777);
 function lightFrame(g,x,y,w,h,t,size,k=1){
   if(w<2)return;
   g.save();g.globalCompositeOperation='lighter';g.lineJoin='miter';
   for(const r of FRAME){
-    const o=size*(r.band?.55+r.e*.25:.5+r.e*.5),X=x-o,Y=y-o,A=w+o*2,B=h+o*2,all=(A+B)*2;
+    const o=size*(r.band?(r.rgb===RED?.2:.78):.5+r.e*.5),X=x-o,Y=y-o,A=w+o*2,B=h+o*2,all=(A+B)*2;
     const pen=(width,a)=>{g.lineWidth=width;g.strokeStyle=`rgba(${r.rgb},${a})`;g.strokeRect(X,Y,A,B)};
     if(r.band){pen(size*.55*r.w,r.a*.6);continue}
     pen(5*k,.05);pen(r.w*k,r.a*.7);
@@ -639,7 +641,7 @@ const stream=layer($('#stream'),(g,w,h,t,dt)=>{
 function layout(){
   const w=view.clientWidth,h=view.clientHeight,im=world(to).im;if(!w)return;
   turned=h>w&&w<=540&&im.naturalWidth>im.naturalHeight;
-  W=turned?h:w;H=turned?w:h;small=Math.min(W,H)<=540;
+  W=turned?h:w;H=turned?w:h;small=Math.min(W,H)<=600;
   view.classList.toggle('turned',turned);view.classList.toggle('small',small);
   stage.style.width=W+'px';stage.style.height=H+'px';
   const m=small?14:clamp(W*.05,28,90),foot=small?14:104;
@@ -649,7 +651,7 @@ function layout(){
   });
 }
 /* on small screens the words and arrows sit on the picture, so they fade; a tap brings them back */
-function wake(){view.classList.remove('quiet');clearTimeout(quiet);quiet=setTimeout(()=>{if(small)view.classList.add('quiet')},2600)}
+function wake(){view.classList.remove('quiet');clearTimeout(quiet);quiet=setTimeout(()=>{if(small)view.classList.add('quiet')},4000)}
 function show(n){
   const w=world(n);to=n;
   pics.forEach((p,i)=>{p.src=worlds[i].im.src;p.setAttribute('aria-hidden',worlds[i]!==w)});
@@ -660,7 +662,7 @@ function show(n){
 $('.prev').addEventListener('click',()=>show(to-1));
 $('.next').addEventListener('click',()=>show(to+1));
 $('.shutit').addEventListener('click',()=>view.close());
-addEventListener('resize',()=>{if(view.open){layout();fit(stream);if(STILL)paint(stream,0)}});
+addEventListener('resize',()=>{if(view.open){layout();fit(stream);wake();if(STILL)paint(stream,0)}});
 view.addEventListener('close',()=>document.documentElement.classList.remove('locked'));
 view.addEventListener('keydown',e=>{wake();if(e.key==='ArrowLeft')show(to-1);if(e.key==='ArrowRight')show(to+1)});
 /* swipe for the next one, whichever way up the phone is held; tap outside the picture to leave */
