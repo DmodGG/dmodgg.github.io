@@ -445,7 +445,7 @@ const push=(p,f,r,s)=>{if(!f)return p;const dx=p[0]-f.x,dy=p[1]-f.y,d=Math.hypot
 
 /* ---------- the big loop ---------- */
 const LOOP=bundle(30,6,4242);
-const loopSpot=(W,H)=>W>H?{x:W*.52,y:H*.33,a:Math.min(W*.37,H*.66),turn:-.035}:{x:W*.5,y:H*.335,a:Math.min(H*.315,W*.72),turn:-1.12};
+const loopSpot=(W,H)=>W>H?{x:W*.52,y:H*.33,a:Math.min(W*.37,H*.66),turn:-.035}:{x:W*.5,y:H*.36,a:Math.min(H*.3,W*.7),turn:-2.02};
 function loopPath(W,H,t,warp,finger){
   const o=loopSpot(W,H),c=Math.cos(o.turn),s=Math.sin(o.turn),wide=1+warp*.22;
   return(r,q,size=0)=>{
@@ -493,7 +493,7 @@ const ringPath=(cx,cy,w,h,open,t,finger)=>(r,q)=>{
 };
 /* ---------- between sections ---------- */
 const wavePath=(W,H,amp,t,n)=>{const at=n%2?.27:.71;return(r,q)=>{
-  const x=mix(-.06,1.06,q),u=(x-at)*(W>800?1.15:1.6);
+  const x=mix(-.06,1.06,q),u=(x-at)*1.15;
   return[x*W,H/2+Math.sin(u*Math.PI)*amp*(r.f<Math.PI?1:-1)*(1+r.h*.35+.16*Math.sin(u*2+r.g+t*r.v))];
 }};
 /* ---------- fullscreen: worlds on one long chain, meeting at stars ---------- */
