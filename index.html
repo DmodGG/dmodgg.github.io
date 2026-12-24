@@ -78,7 +78,7 @@ h2{font-size:clamp(2.6rem,8.4vw,7rem)}
 /* game */
 .game{--ground:#2c1466;--ink:#f4e6ff}
 .game .in{display:grid;grid-template-columns:1fr 1.15fr;gap:2rem clamp(2rem,5vw,5rem);align-items:center}
-.game h2{margin-bottom:1.2rem}
+.game h2{font-size:clamp(2.6rem,6vw,5.6rem);margin-bottom:.45em}
 .game .pull{display:flex;flex-wrap:wrap;gap:.6rem;margin:1.6rem 0}
 .game .pull button{min-height:48px;padding:.4rem 1.3rem;border:0;background:#4a2a96;font-weight:600;clip-path:polygon(3% 8%,52% 0,98% 10%,100% 88%,55% 100%,0 92%)}
 .game .pull button[aria-pressed=true]{background:#ff8fcb;color:#3d0f34}
@@ -93,8 +93,7 @@ h2{font-size:clamp(2.6rem,8.4vw,7rem)}
 .code .in>p+p{margin-top:1rem}
 .knobs{list-style:none;margin:2rem 0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));gap:1.5rem 2.5rem}
 .knobs b{display:block;font-size:1.2rem;color:#a4115f}
-.file{background:#26082a;color:#ffe9fb;padding:clamp(1.6rem,3vw,2.6rem) clamp(1.2rem,3vw,2.6rem);margin-top:2.5rem;clip-path:polygon(0 1.4%,30% 0,66% 1%,100% 0,99.4% 50%,100% 99%,64% 100%,31% 99%,.4% 100%,.5% 48%)}
-.file.shorter{clip-path:none}
+.file{background:#26082a;color:#ffe9fb;padding:clamp(1.6rem,3vw,2.6rem) clamp(1.2rem,3vw,2.6rem);margin-top:2.5rem;clip-path:polygon(0 14px,30% 0,66% 11px,100% 0,calc(100% - 7px) 50%,100% calc(100% - 12px),64% 100%,31% calc(100% - 10px),4px 100%,6px 48%)}
 .acts{display:flex;flex-wrap:wrap;gap:.4rem 1.6rem}
 .acts button,.acts a{min-height:44px;display:inline-flex;align-items:center;padding:0;border:0;background:none;font-weight:600;color:#ff9ad1;text-decoration:underline;text-underline-offset:.25em;text-decoration-thickness:2px}
 .acts button:hover,.acts a:hover{color:#fff}
