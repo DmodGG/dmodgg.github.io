@@ -127,8 +127,8 @@ pre{margin:1rem 0;overflow-x:auto;font:.875rem/1.65 ui-monospace,'Cascadia Mono'
 #stage .shutit{position:absolute;z-index:3;top:max(1rem,var(--t));right:max(1rem,var(--r));transition:opacity .35s}
 #view:not(.small) #stage .shutit{top:auto;bottom:max(1.4rem,var(--b));right:max(1.6rem,var(--r))}
 #view:not(.small) #stage .bar{padding-right:calc(max(1.6rem,var(--r)) + 6.6rem)}
-.small #stage .bar{padding:3rem max(1.8rem,var(--r)) max(1.7rem,var(--b)) max(1.8rem,var(--l));text-shadow:0 0 10px #000,0 0 3px #000}
-.small #stage .shutit{top:max(1.6rem,var(--t));right:max(1.8rem,var(--r))}
+.small #stage .bar{padding:3rem max(var(--in),var(--r)) max(var(--up),var(--b)) max(var(--in),var(--l));text-shadow:0 0 10px #000,0 0 3px #000}
+.small #stage .shutit{top:max(var(--up),var(--t));right:max(var(--in),var(--r))}
 .small .bar b{font-size:1.2rem}
 .quiet #stage .bar:not(:focus-within){opacity:0;pointer-events:none}
 .quiet #stage .shutit:not(:focus-visible){opacity:.55}
@@ -649,6 +649,9 @@ function layout(){
     const r=im.naturalWidth/im.naturalHeight,iw=Math.min(W-m*2,(H-(small?14:36)-foot)*r),ih=iw/r,b={w:iw,h:ih,x:(W-iw)/2,y:(small?14:36)+(H-(small?14:36)-foot-ih)/2};
     Object.assign(pics[i].style,{left:b.x+'px',top:b.y+'px',width:b.w+'px',height:b.h+'px'});return b;
   });
+  /* on small screens the words and buttons sit just inside the picture */
+  const b=boxes[worlds.indexOf(world(to))];
+  stage.style.setProperty('--in',b.x+16+'px');stage.style.setProperty('--up',b.y+14+'px');
 }
 /* on small screens the words and arrows sit on the picture, so they fade; a tap brings them back */
 function wake(){view.classList.remove('quiet');clearTimeout(quiet);quiet=setTimeout(()=>{if(small)view.classList.add('quiet')},4000)}
